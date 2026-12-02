@@ -1,0 +1,12 @@
+﻿{
+  "name": "ekko-plugin-obsidian-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Ekko Studio plugin that exposes cyanheads/obsidian-mcp-server tools to Studio agents and Codex.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.22" },
+  "dependencies": {
+    "obsidian-mcp-server": "3.9.0"
+  }
+}

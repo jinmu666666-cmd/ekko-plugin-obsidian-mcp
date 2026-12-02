@@ -1,0 +1,84 @@
+﻿{
+  "id": "obsidian-mcp",
+  "name": "Obsidian MCP",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "description": "Read, write, search, and surgically edit Obsidian vault notes through cyanheads/obsidian-mcp-server, exposed as Studio tools. Requires the Obsidian Local REST API community plugin and its API key.",
+  "author": { "name": "jinmu666666-cmd", "url": "https://github.com/jinmu666666-cmd" },
+  "license": "Apache-2.0",
+  "keywords": ["obsidian", "mcp", "notes", "vault", "markdown", "pkm"],
+  "server": "./server.mjs",
+  "permissions": ["tools"],
+  "mcp": { "name": "obsidian-mcp" },
+  "configSchema": {
+    "type": "object",
+    "description": "Connection settings for the Obsidian Local REST API and the bundled upstream MCP server.",
+    "properties": {
+      "apiKey": {
+        "type": "string",
+        "title": "Obsidian API Key",
+        "description": "Bearer token shown by the Obsidian Local REST API plugin (Settings → Community plugins → Local REST API).",
+        "maxLength": 4096,
+        "secret": true
+      },
+      "baseUrl": {
+        "type": "string",
+        "title": "Base URL",
+        "description": "Local REST API base URL. Default http://127.0.0.1:27123 (enable the non-encrypted HTTP server) or https://127.0.0.1:27124.",
+        "default": "http://127.0.0.1:27123",
+        "maxLength": 500
+      },
+      "verifySsl": {
+        "type": "boolean",
+        "title": "Verify TLS certificate",
+        "description": "Keep false for the plugin's self-signed certificate.",
+        "default": false
+      },
+      "readOnly": {
+        "type": "boolean",
+        "title": "Read-only",
+        "description": "Deny every write and hide write tools.",
+        "default": false
+      },
+      "readPaths": {
+        "type": "string",
+        "title": "Read path allowlist",
+        "description": "Comma-separated vault-relative folders. Empty = whole vault.",
+        "default": "",
+        "maxLength": 2000
+      },
+      "writePaths": {
+        "type": "string",
+        "title": "Write path allowlist",
+        "description": "Comma-separated vault-relative folders. Empty = full vault (or the read scope).",
+        "default": "",
+        "maxLength": 2000
+      },
+      "denyPaths": {
+        "type": "string",
+        "title": "Denied paths",
+        "description": "Comma-separated vault-relative paths withheld from reads and writes.",
+        "default": "",
+        "maxLength": 2000
+      },
+      "enableCommands": {
+        "type": "boolean",
+        "title": "Enable command palette tools",
+        "description": "Expose obsidian_list_commands and obsidian_execute_command.",
+        "default": false
+      },
+      "nodePath": {
+        "type": "string",
+        "title": "Node.js 24+ path",
+        "description": "Optional absolute path to a Node.js binary. Empty = auto-detect, preferring PATH entries and C:\\Program Files\\nodejs.",
+        "default": "",
+        "maxLength": 500
+      }
+    },
+    "additionalProperties": false
+  },
+  "repository": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp",
+  "homepage": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp",
+  "documentation": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/blob/main/README.md",
+  "issues": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/issues"
+}

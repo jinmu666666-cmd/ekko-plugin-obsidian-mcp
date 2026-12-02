@@ -1,0 +1,14 @@
+﻿ekko-plugin-obsidian-mcp
+Copyright 2026 jinmu666666-cmd
+
+This product includes software developed by Casey Hand / cyanheads:
+  obsidian-mcp-server 3.9.0
+  https://github.com/cyanheads/obsidian-mcp-server
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The upstream server is consumed as an unmodified npm dependency. This
+repository adds only the Ekko Studio / Codex integration layer.
+
+Obsidian is a trademark of Dynalist Inc. This project is an independent
+integration. It is not affiliated with, sponsored by, or endorsed by
+Obsidian or by the cyanheads project.
