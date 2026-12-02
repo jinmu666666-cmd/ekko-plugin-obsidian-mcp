@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "description": "Identity-gated Obsidian MCP bridge based on StevenStavrakis/obsidian-mcp 2.0.1.",
+  "models": {
+    "result": {
+      "type": "object",
+      "description": "Studio ToolResult preserving upstream MCP content and structuredContent.",
+      "properties": {
+        "ok": {
+          "type": "boolean",
+          "description": "False for upstream errors and access denial."
+        },
+        "content": {
+          "type": "string",
+          "description": "Joined upstream text or local safe diagnostic."
+        },
+        "data": {
+          "type": "object",
+          "description": "Original upstream MCP result; validated by upstream strict output schemas.",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        },
+        "error": {
+          "type": "string",
+          "description": "Failure reason; omitted on success."
+        }
+      },
+      "required": [
+        "ok",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_list_vaults": {
+      "type": "object",
+      "description": "List configured vault ids accepted by every other Obsidian tool. Returns no host paths.",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "obsidian_read_note": {
+      "type": "object",
+      "description": "Read a bounded page of a UTF-8 Markdown note. Use the returned cursor to continue and etag before editing.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque continuation cursor returned by a previous read of the same note",
+          "maxLength": 2048
+        },
+        "max_chars": {
+          "type": "integer",
+          "description": "Maximum characters to return in this page (1-25000)",
+          "minimum": 1,
+          "maximum": 25000
+        }
+      },
+      "required": [
+        "vault",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_create_note": {
+      "type": "object",
+      "description": "Atomically create a Markdown note without overwriting an existing file. Parent directories are optional.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "content": {
+          "type": "string",
+          "description": "Initial Markdown content; defaults to an empty note",
+          "maxLength": 5242880
+        },
+        "create_parents": {
+          "type": "boolean",
+          "description": "Create missing parent directories before creating the note"
+        }
+      },
+      "required": [
+        "vault",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_edit_note": {
+      "type": "object",
+      "description": "Append, prepend, or replace note content byte-for-byte. This tool never deletes notes.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "operation": {
+          "type": "string",
+          "description": "How to combine content with the current note",
+          "enum": [
+            "append",
+            "prepend",
+            "replace"
+          ]
+        },
+        "content": {
+          "type": "string",
+          "description": "Markdown content to append, prepend, or use as replacement",
+          "maxLength": 5242880
+        },
+        "if_match": {
+          "type": "string",
+          "description": "Optional revision guard; obtain it from obsidian_read_note before editing"
+        }
+      },
+      "required": [
+        "vault",
+        "path",
+        "operation",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_delete_note": {
+      "type": "object",
+      "description": "Transactionally move a note to MCP trash or permanently delete it. Backlinks are preserved unless mark_broken is requested.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "mode": {
+          "type": "string",
+          "description": "Recoverable MCP trash by default, or irreversible permanent deletion",
+          "enum": [
+            "trash",
+            "permanent"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "description": "Optional deletion reason stored with recoverable trash metadata",
+          "maxLength": 1000
+        },
+        "backlink_action": {
+          "type": "string",
+          "description": "Whether backlinks remain unchanged or are marked as broken",
+          "enum": [
+            "preserve",
+            "mark_broken"
+          ]
+        },
+        "if_match": {
+          "type": "string",
+          "description": "Optional revision guard returned by obsidian_read_note"
+        },
+        "confirm_path": {
+          "type": "string",
+          "description": "Required for permanent deletion and must normalize to the path being deleted",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "vault",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_move_note": {
+      "type": "object",
+      "description": "Move or rename a note within one vault without overwriting and transactionally update unambiguous backlinks.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "source": {
+          "type": "string",
+          "description": "Current vault-relative note path",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "destination": {
+          "type": "string",
+          "description": "New vault-relative note path; must not already exist",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "update_links": {
+          "type": "boolean",
+          "description": "Update unambiguous backlinks to the new path in the same transaction"
+        },
+        "if_match": {
+          "type": "string",
+          "description": "Optional source revision guard returned by obsidian_read_note"
+        }
+      },
+      "required": [
+        "vault",
+        "source",
+        "destination"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_create_directory": {
+      "type": "object",
+      "description": "Transactionally create a directory inside a vault. Existing directories are rejected.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "recursive": {
+          "type": "boolean",
+          "description": "Create every missing parent directory; when false, the parent must exist"
+        }
+      },
+      "required": [
+        "vault",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_search_vault": {
+      "type": "object",
+      "description": "Search filenames, content, or Obsidian tags with deterministic bounded pagination.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "query": {
+          "type": "string",
+          "description": "Text, filename fragment, or tag to find",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "scope": {
+          "type": "string",
+          "description": "Optional vault-relative directory that limits the search",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "mode": {
+          "type": "string",
+          "description": "Where to match the query",
+          "enum": [
+            "content",
+            "filename",
+            "both",
+            "tag"
+          ]
+        },
+        "case_sensitive": {
+          "type": "boolean",
+          "description": "Use exact letter case for matching"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Maximum matches to return (1-200)",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "cursor": {
+          "type": "string",
+          "description": "Opaque continuation cursor for the same query and options",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "vault",
+        "query"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_add_tags": {
+      "type": "object",
+      "description": "Add tags in one all-or-nothing multi-note transaction while preserving unrelated content.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "paths": {
+          "type": "array",
+          "description": "Notes to update atomically, up to 500",
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags to mutate, up to 100",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "description": "Obsidian tag, with or without a leading #; domain grammar is checked at execution",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "location": {
+          "type": "string",
+          "description": "Where tags are added; defaults to YAML frontmatter",
+          "enum": [
+            "frontmatter",
+            "content",
+            "both"
+          ]
+        },
+        "position": {
+          "type": "string",
+          "description": "Where inline tags are inserted when content is targeted",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "normalization": {
+          "type": "string",
+          "description": "Optional normalization applied before matching or writing tags",
+          "enum": [
+            "preserve",
+            "lowercase",
+            "kebab"
+          ]
+        },
+        "expected_etags": {
+          "type": "object",
+          "description": "Optional path-to-etag revision guards for all affected notes",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "vault",
+        "paths",
+        "tags"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_remove_tags": {
+      "type": "object",
+      "description": "Remove tags in one all-or-nothing multi-note transaction while preserving unrelated content.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "paths": {
+          "type": "array",
+          "description": "Notes to update atomically, up to 500",
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "tags": {
+          "type": "array",
+          "description": "Exact tags to remove",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "description": "Obsidian tag, with or without a leading #; domain grammar is checked at execution",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "description": "Tag patterns using single '*' wildcards",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "description": "patterns item",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "location": {
+          "type": "string",
+          "description": "Where tags are removed",
+          "enum": [
+            "frontmatter",
+            "content",
+            "both"
+          ]
+        },
+        "include_children": {
+          "type": "boolean",
+          "description": "Also remove descendants of an explicitly named parent tag"
+        },
+        "normalization": {
+          "type": "string",
+          "description": "Optional normalization applied before matching tags",
+          "enum": [
+            "preserve",
+            "lowercase",
+            "kebab"
+          ]
+        },
+        "expected_etags": {
+          "type": "object",
+          "description": "Optional path-to-etag revision guards for all affected notes",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "vault",
+        "paths"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_rename_tag": {
+      "type": "object",
+      "description": "Rename a tag across a vault in one journaled all-or-nothing transaction.",
+      "properties": {
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "old_tag": {
+          "type": "string",
+          "description": "Existing tag to replace, without requiring a leading #",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "new_tag": {
+          "type": "string",
+          "description": "Replacement tag, without requiring a leading #",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "location": {
+          "type": "string",
+          "description": "Where to rename matching tags",
+          "enum": [
+            "frontmatter",
+            "content",
+            "both"
+          ]
+        },
+        "include_children": {
+          "type": "boolean",
+          "description": "Also rename descendants of old_tag"
+        },
+        "normalization": {
+          "type": "string",
+          "description": "Normalization applied to old and new tags",
+          "enum": [
+            "preserve",
+            "lowercase",
+            "kebab"
+          ]
+        },
+        "expected_etags": {
+          "type": "object",
+          "description": "Optional path-to-etag revision guards for affected notes",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "vault",
+        "old_tag",
+        "new_tag"
+      ],
+      "additionalProperties": false
+    },
+    "obsidian_manage_tags": {
+      "type": "object",
+      "description": "Add or remove tags transactionally. Add requires tags; remove requires tags, patterns, or both.",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "description": "Whether tags are added to or removed from the selected notes",
+          "enum": [
+            "add",
+            "remove"
+          ]
+        },
+        "vault": {
+          "type": "string",
+          "description": "Configured vault id returned by obsidian_list_vaults",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "paths": {
+          "type": "array",
+          "description": "Notes to update atomically, up to 500",
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "description": "Portable path relative to the vault root, using forward slashes; absolute paths, backslashes, dot segments, and reserved roots are rejected",
+            "minLength": 1,
+            "maxLength": 4096
+          }
+        },
+        "tags": {
+          "type": "array",
+          "description": "Tags to add or remove exactly; required for add and optional when remove patterns are supplied",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "description": "Obsidian tag, with or without a leading #; domain grammar is checked at execution",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "patterns": {
+          "type": "array",
+          "description": "Removal-only tag patterns using single '*' wildcards",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "description": "patterns item",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "location": {
+          "type": "string",
+          "description": "Where tags are changed; defaults to frontmatter for add and both for remove",
+          "enum": [
+            "frontmatter",
+            "content",
+            "both"
+          ]
+        },
+        "position": {
+          "type": "string",
+          "description": "Add-only placement for inline tags; defaults to end",
+          "enum": [
+            "start",
+            "end"
+          ]
+        },
+        "normalization": {
+          "type": "string",
+          "description": "Optional normalization applied before matching or writing tags",
+          "enum": [
+            "preserve",
+            "lowercase",
+            "kebab"
+          ]
+        },
+        "include_children": {
+          "type": "boolean",
+          "description": "Removal-only option to also remove descendants; defaults to false"
+        },
+        "expected_etags": {
+          "type": "object",
+          "description": "Optional path-to-etag revision guards for all affected notes",
+          "properties": {},
+          "required": [],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "operation",
+        "vault",
+        "paths"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "tools": {
+    "obsidian_list_vaults": {
+      "description": "List configured vault ids accepted by every other Obsidian tool. Returns no host paths.",
+      "input": "obsidian_list_vaults",
+      "output": "result"
+    },
+    "obsidian_read_note": {
+      "description": "Read a bounded page of a UTF-8 Markdown note. Use the returned cursor to continue and etag before editing.",
+      "input": "obsidian_read_note",
+      "output": "result"
+    },
+    "obsidian_create_note": {
+      "description": "Atomically create a Markdown note without overwriting an existing file. Parent directories are optional.",
+      "input": "obsidian_create_note",
+      "output": "result"
+    },
+    "obsidian_edit_note": {
+      "description": "Append, prepend, or replace note content byte-for-byte. This tool never deletes notes.",
+      "input": "obsidian_edit_note",
+      "output": "result"
+    },
+    "obsidian_delete_note": {
+      "description": "Transactionally move a note to MCP trash or permanently delete it. Backlinks are preserved unless mark_broken is requested.",
+      "input": "obsidian_delete_note",
+      "output": "result"
+    },
+    "obsidian_move_note": {
+      "description": "Move or rename a note within one vault without overwriting and transactionally update unambiguous backlinks.",
+      "input": "obsidian_move_note",
+      "output": "result"
+    },
+    "obsidian_create_directory": {
+      "description": "Transactionally create a directory inside a vault. Existing directories are rejected.",
+      "input": "obsidian_create_directory",
+      "output": "result"
+    },
+    "obsidian_search_vault": {
+      "description": "Search filenames, content, or Obsidian tags with deterministic bounded pagination.",
+      "input": "obsidian_search_vault",
+      "output": "result"
+    },
+    "obsidian_add_tags": {
+      "description": "Add tags in one all-or-nothing multi-note transaction while preserving unrelated content.",
+      "input": "obsidian_add_tags",
+      "output": "result"
+    },
+    "obsidian_remove_tags": {
+      "description": "Remove tags in one all-or-nothing multi-note transaction while preserving unrelated content.",
+      "input": "obsidian_remove_tags",
+      "output": "result"
+    },
+    "obsidian_rename_tag": {
+      "description": "Rename a tag across a vault in one journaled all-or-nothing transaction.",
+      "input": "obsidian_rename_tag",
+      "output": "result"
+    },
+    "obsidian_manage_tags": {
+      "description": "Add or remove tags transactionally. Add requires tags; remove requires tags, patterns, or both.",
+      "input": "obsidian_manage_tags",
+      "output": "result"
+    }
+  },
+  "rpc": {},
+  "commands": {},
+  "actions": {},
+  "events": {},
+  "storage": {},
+  "checkpoints": {}
+}

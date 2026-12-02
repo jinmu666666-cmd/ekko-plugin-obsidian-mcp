@@ -1,84 +1,123 @@
-﻿{
+{
   "id": "obsidian-mcp",
-  "name": "Obsidian MCP",
-  "version": "0.1.0",
+  "name": "Obsidian Notes MCP",
+  "version": "0.2.0",
   "apiVersion": 1,
-  "description": "Read, write, search, and surgically edit Obsidian vault notes through cyanheads/obsidian-mcp-server, exposed as Studio tools. Requires the Obsidian Local REST API community plugin and its API key.",
-  "author": { "name": "jinmu666666-cmd", "url": "https://github.com/jinmu666666-cmd" },
+  "description": "Independent Obsidian notes integration based on StevenStavrakis/obsidian-mcp. Globally installed; caller identity restricts vault access.",
+  "i18n": {
+    "en": {
+      "name": "Obsidian Notes MCP",
+      "description": "Independent Obsidian notes integration based on StevenStavrakis/obsidian-mcp. Globally installed; caller identity restricts vault access."
+    },
+    "zh": {
+      "name": "Obsidian Notes MCP",
+      "description": "基于 StevenStavrakis/obsidian-mcp 的独立 Obsidian 笔记集成。全局安装，通过调用者身份限制笔记访问。"
+    },
+    "zh-TW": {
+      "name": "Obsidian Notes MCP",
+      "description": "基於 StevenStavrakis/obsidian-mcp 的獨立 Obsidian 筆記整合。全域安裝，以呼叫者身分限制存取。"
+    },
+    "ja": {
+      "name": "Obsidian Notes MCP",
+      "description": "StevenStavrakis/obsidian-mcp に基づく独立した Obsidian ノート連携。全体にインストールし、呼び出し元の識別情報でアクセスを制限します。"
+    },
+    "ko": {
+      "name": "Obsidian Notes MCP",
+      "description": "StevenStavrakis/obsidian-mcp 기반 독립 Obsidian 노트 통합. 전역 설치되며 호출자 신원으로 접근을 제한합니다."
+    },
+    "fr": {
+      "name": "Obsidian Notes MCP",
+      "description": "Intégration indépendante des notes Obsidian basée sur StevenStavrakis/obsidian-mcp. Installation globale, accès limité par identité."
+    },
+    "es": {
+      "name": "Obsidian Notes MCP",
+      "description": "Integración independiente de notas Obsidian basada en StevenStavrakis/obsidian-mcp. Instalación global, acceso limitado por identidad."
+    },
+    "de": {
+      "name": "Obsidian Notes MCP",
+      "description": "Unabhängige Obsidian-Notizintegration auf Basis von StevenStavrakis/obsidian-mcp. Globale Installation mit Identitätsprüfung."
+    },
+    "pt": {
+      "name": "Obsidian Notes MCP",
+      "description": "Integração independente de notas Obsidian baseada em StevenStavrakis/obsidian-mcp. Instalação global com acesso por identidade."
+    },
+    "ru": {
+      "name": "Obsidian Notes MCP",
+      "description": "Независимая интеграция заметок Obsidian на базе StevenStavrakis/obsidian-mcp. Глобальная установка с проверкой личности."
+    },
+    "ar": {
+      "name": "Obsidian Notes MCP",
+      "description": "تكامل مستقل لملاحظات Obsidian مبني على StevenStavrakis/obsidian-mcp. تثبيت عام مع تقييد الوصول بهوية المستدعي."
+    },
+    "tr": {
+      "name": "Obsidian Notes MCP",
+      "description": "StevenStavrakis/obsidian-mcp tabanlı bağımsız Obsidian not entegrasyonu. Genel kurulum, çağıran kimliği ile erişim sınırı."
+    }
+  },
+  "author": {
+    "name": "jinmu666666-cmd",
+    "url": "https://github.com/jinmu666666-cmd"
+  },
   "license": "Apache-2.0",
-  "keywords": ["obsidian", "mcp", "notes", "vault", "markdown", "pkm"],
+  "repository": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp",
+  "homepage": "https://github.com/StevenStavrakis/obsidian-mcp",
+  "documentation": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/blob/main/README.md",
+  "issues": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/issues",
+  "changelog": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/blob/main/CHANGELOG.md",
+  "keywords": [
+    "obsidian",
+    "notes",
+    "markdown",
+    "vault",
+    "StevenStavrakis",
+    "mcp"
+  ],
   "server": "./server.mjs",
-  "permissions": ["tools"],
-  "mcp": { "name": "obsidian-mcp" },
+  "permissions": [
+    "tools"
+  ],
   "configSchema": {
     "type": "object",
-    "description": "Connection settings for the Obsidian Local REST API and the bundled upstream MCP server.",
+    "additionalProperties": false,
     "properties": {
-      "apiKey": {
+      "allowedUserId": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Exact authenticated Studio account id permitted to call tools. Unset denies all."
+      },
+      "allowedProfile": {
         "type": "string",
-        "title": "Obsidian API Key",
-        "description": "Bearer token shown by the Obsidian Local REST API plugin (Settings → Community plugins → Local REST API).",
-        "maxLength": 4096,
-        "secret": true
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Exact authenticated Studio Profile permitted to call tools. Unset denies all."
       },
-      "baseUrl": {
-        "type": "string",
-        "title": "Base URL",
-        "description": "Local REST API base URL. Default http://127.0.0.1:27123 (enable the non-encrypted HTTP server) or https://127.0.0.1:27124.",
-        "default": "http://127.0.0.1:27123",
-        "maxLength": 500
-      },
-      "verifySsl": {
-        "type": "boolean",
-        "title": "Verify TLS certificate",
-        "description": "Keep false for the plugin's self-signed certificate.",
-        "default": false
-      },
-      "readOnly": {
-        "type": "boolean",
-        "title": "Read-only",
-        "description": "Deny every write and hide write tools.",
-        "default": false
-      },
-      "readPaths": {
-        "type": "string",
-        "title": "Read path allowlist",
-        "description": "Comma-separated vault-relative folders. Empty = whole vault.",
-        "default": "",
-        "maxLength": 2000
-      },
-      "writePaths": {
-        "type": "string",
-        "title": "Write path allowlist",
-        "description": "Comma-separated vault-relative folders. Empty = full vault (or the read scope).",
-        "default": "",
-        "maxLength": 2000
-      },
-      "denyPaths": {
-        "type": "string",
-        "title": "Denied paths",
-        "description": "Comma-separated vault-relative paths withheld from reads and writes.",
-        "default": "",
-        "maxLength": 2000
-      },
-      "enableCommands": {
-        "type": "boolean",
-        "title": "Enable command palette tools",
-        "description": "Expose obsidian_list_commands and obsidian_execute_command.",
-        "default": false
+      "vaults": {
+        "type": "array",
+        "maxItems": 10,
+        "description": "Explicitly authorized local Obsidian vaults; roots are never accepted from tool input.",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "path"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Lowercase upstream vault identifier."
+            },
+            "path": {
+              "type": "string",
+              "description": "Absolute existing vault root containing .obsidian; keep local, never publish."
+            }
+          }
+        }
       },
       "nodePath": {
         "type": "string",
-        "title": "Node.js 24+ path",
-        "description": "Optional absolute path to a Node.js binary. Empty = auto-detect, preferring PATH entries and C:\\Program Files\\nodejs.",
-        "default": "",
-        "maxLength": 500
+        "description": "Optional absolute Node.js 22+ executable path."
       }
-    },
-    "additionalProperties": false
-  },
-  "repository": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp",
-  "homepage": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp",
-  "documentation": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/blob/main/README.md",
-  "issues": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp/issues"
+    }
+  }
 }

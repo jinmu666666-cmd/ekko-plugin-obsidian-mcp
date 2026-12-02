@@ -1,12 +1,41 @@
-﻿{
+{
   "name": "ekko-plugin-obsidian-mcp",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.2.0",
   "type": "module",
-  "description": "Ekko Studio plugin that exposes cyanheads/obsidian-mcp-server tools to Studio agents and Codex.",
+  "private": true,
+  "description": "Independent Ekko Studio integration of StevenStavrakis/obsidian-mcp for local Obsidian Markdown vaults.",
   "license": "Apache-2.0",
-  "engines": { "node": ">=22.22" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jinmu666666-cmd/ekko-plugin-obsidian-mcp.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "plugin.json",
+    "server.mjs",
+    "lib",
+    "contracts",
+    "sdk",
+    "docs",
+    "README.md",
+    "NOTICE",
+    "LICENSE",
+    "THIRD_PARTY_LICENSES",
+    "CHANGELOG.md",
+    "plugin.harness.json",
+    "scripts",
+    "tests",
+    "AGENTS.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "harness:check": "node scripts/plugin-harness.mjs check",
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "npm run build && npm run harness:check && npm test"
+  },
   "dependencies": {
-    "obsidian-mcp-server": "3.9.0"
+    "obsidian-mcp": "2.0.1"
   }
 }
